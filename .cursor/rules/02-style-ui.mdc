@@ -1,0 +1,62 @@
+---
+description: "02) 스타일 및 UI 규칙 (wewrite). 일관된 컴포넌트/카피/접근성/반응형"
+globs:
+  - "app/**/*"
+  - "src/**/*"
+  - "components/**/*"
+  - "**/*.tsx"
+  - "**/*.css"
+alwaysApply: true
+---
+
+# 스타일 & UI 규칙
+
+## 0) 핵심 원칙
+- UI는 'wewrite는 사용자를 대신해 이메일을 보내지 않는다'는 제품 정체성을 **항상** 드러낸다.
+- 화면 간 정보구조/인터랙션 패턴을 일관되게 유지한다(학습비용 최소화).
+- 최소 기능 MVP이므로, 과한 UI 변주/복잡한 애니메이션/장식은 피하고 **명확성**을 우선한다.
+
+## 1) 전역 카피(필수)
+- Landing(/)에는 고정 문구(Disclaimer Banner)를 항상 노출한다:
+  - "wewrite does not send emails on your behalf."
+- 다른 주요 화면(Dashboard/Create/Detail)에도 동일/유사한 고정 문구를 상단 또는 Footer 등 **사용자가 놓치기 어려운 위치**에 지속 노출한다.
+- "send", "schedule", "connect mailbox" 등을 연상시키는 버튼/문구/설명은 금지한다.
+
+## 2) 컴포넌트 시스템(권장)
+- Shared UI Components를 중심으로 재사용한다:
+  - Navbar / Card / Dialog / Toast
+  - DisclaimerBanner / EmptyState / PostCard
+- UI 변경 시, 단일 화면에서만 예외적으로 다른 패턴을 만들지 말고, Shared UI로 승격하거나 기존 패턴을 따른다.
+
+## 3) 화면별 UI 규칙(Flow 기준)
+- Dashboard(/dashboard)
+  - posts는 newest first
+  - EmptyState는 "첫 글을 작성" 행동을 바로 유도(CTA 1개)
+  - Delete는 오작동 방지를 위해 Dialog(확인) 사용
+- Create(/create)
+  - title optional / content required 를 폼에서 명확히
+  - Save 성공: Toast + Detail로 이동
+  - 필수 입력 누락: 인라인 오류 메시지 + 버튼 disabled 또는 제출 방지
+- Detail(/posts/:id)
+  - 원문과 AI 결과를 한 화면에서 비교 가능하게 배치
+  - AI 결과가 없을 때는 EmptyState(Generate 유도)
+  - Generate 중: 로딩 상태(스피너/스켈레톤) + 중복 클릭 방지
+  - Copy 버튼은 명확한 피드백(Toast)
+
+## 4) 접근성 & 반응형(표준)
+- Semantic HTML 우선(header/main/nav/section/button/label 등)
+- 키보드 네비게이션/포커스 링 유지
+- 터치 타겟 최소 44x44px
+- 모바일 우선(Mobile-first)로 레이아웃 설계, Breakpoints는 콘텐츠 기준으로 조정
+- 폼 에러는 색상만으로 전달하지 않고 텍스트/아이콘 등 보조 신호 제공
+
+## 5) 상태 표현(필수)
+데이터/액션에는 항상 다음 상태를 고려한다:
+- loading / empty / error / success
+- 에러 메시지는 사용자에게 유용한 수준으로(“something went wrong”만 쓰지 말고, 다음 행동을 안내)
+
+## 6) 정보 구조 & 용어 통일
+- `post`는 '사용자 입력(draft)'의 의미로 사용한다.
+- AI 결과는 "AI response" 또는 "AI analysis"로 표기(완성본/발송본 뉘앙스 금지).
+- 버튼 라벨은 동사 + 목적어로 명확히:
+  - "Create new post", "Save", "Generate AI response", "Copy", "Delete"

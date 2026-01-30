@@ -1,0 +1,85 @@
+---
+description: "01) PRD 및 사용자 Flow 준수 (wewrite). 모든 구현의 단일 근거(Single Source of Truth)"
+globs:
+  - "**/*"
+alwaysApply: true
+---
+
+# PRD/FLOW 준수 규칙 (최우선)
+
+## 0) 이 규칙의 목적
+- 이 프로젝트(wewrite)의 모든 기능/화면/데이터/API 변경은 **PRD.md + FLOW.md**에 근거해야 한다.
+- 새로운 기능을 추가하거나 범위를 확장하려면, 먼저 PRD/FLOW를 업데이트하거나, 변경이 PRD/FLOW에 **명시적으로 허용되는지**를 확인한다.
+- PRD/FLOW와 충돌하는 요청이 오면, **구현보다 먼저 충돌을 지적**하고 PRD 기준으로 수정안을 제시한다.
+
+## 1) 절대적 금지(하드 컨스트레인트)
+- 제품/DB/API 어디에도 아래 기능을 **추가/암시/예고/스키마로 준비**하면 안 된다:
+  - Send / Schedule / Email Connect (메일 전송/예약/메일 계정 연동)  
+- 위 금지는 UI 문구/버튼/엔드포인트/DB 컬럼/외부 연동 설계까지 포함한다.
+
+## 2) 허용된 MVP 사용자 흐름(Phase 1)
+반드시 아래 흐름을 유지한다(페이지/게이트/데이터 접근 포함):
+
+1) Landing (/)
+- 고정 문구(Disclaimers): "wewrite does not send emails on your behalf." 를 항상 노출한다.
+- Google 로그인 CTA 제공
+
+2) Auth
+- Supabase Auth + Google OAuth
+- 로그인 필요 페이지: Dashboard(/dashboard), Create(/create), Detail(/posts/:id)
+
+3) Dashboard (/dashboard)
+- 내 posts 리스트(최신순) + Create 진입점 + Delete 진입점
+
+4) Create (/create)
+- title optional, content required
+- Save 성공 시 Toast + Detail(/posts/:id)로 이동
+
+5) Detail (/posts/:id)
+- 원문 + AI 결과(ai_output) 같이 보여주기
+- "Generate AI response" 버튼
+- 결과는 summary 또는 recommendation 중 **1개 모드만** 우선 구현 가능(Phase 1)
+- Copy AI output 제공 가능
+- Delete 제공
+
+6) Delete
+- 리스트 또는 상세에서 삭제 가능
+- 삭제 후 리스트/상세에 즉시 반영
+
+## 3) 데이터/권한(필수)
+- posts 테이블은 최소 아래 컬럼을 만족한다:
+  - id(uuid), user_id(uuid), title(text, optional), content(text, required), ai_mode(text), ai_output(text), created_at, updated_at
+- RLS 정책: posts.user_id == auth.uid()  
+  - Select/Insert/Delete는 본인 데이터만 가능해야 한다.
+  - Detail 조회는 반드시 (id AND user_id=auth.uid()) 조건을 만족해야 한다.
+
+## 4) 서버 오퍼레이션(Phase 1 기준)
+허용 엔드포인트/오퍼레이션 범위:
+- POST /posts (Create)
+- GET /posts (List)
+- GET /posts/:id (Detail)
+- DELETE /posts/:id (Delete)
+- POST /posts/:id/ai (AI 생성 + 저장)
+
+> Update(수정)는 Phase 1에서는 선택 사항(시간 부족 시 제외 가능).
+
+## 5) 구현 체크리스트(작업 시작 전 30초 점검)
+- 내가 지금 만드는 변경이:
+  - (a) PRD/FLOW에 명시된 기능인가?
+  - (b) 사용자 흐름의 순서/게이트/페이지 구조를 깨지 않는가?
+  - (c) "Send/Schedule/Email Connect" 금지에 저촉되지 않는가?
+  - (d) 본인 데이터만 접근 가능한가(RLS + 서버 조건)?
+- (a)~(d) 중 하나라도 불명확하면, 코드 작성 전에 **PRD/FLOW 근거를 먼저 제시**하고 변경안을 제안한다.
+
+## 6) 용어/모델 정합성
+- Phase 1 MVP에서의 핵심 도메인 오브젝트는 `posts`(draft input)로 유지한다.
+- UI에서 'ready-to-send final email'을 암시하는 카피/라벨은 피하고,
+  - "Editable draft" / "Draft input" / "AI response" 중심으로 표현한다.
+
+## 7) 변경이 필요한 경우(예: 새로운 화면/기능)
+- PRD/FLOW 변경 제안 템플릿:
+  - 목적(왜 필요한가)
+  - 사용자 가치/성공기준 영향
+  - 사용자 흐름 변화(페이지/게이트/상태)
+  - 데이터 모델/API 변경
+  - 금지사항과의 관계(특히 Send/Schedule/Connect)
